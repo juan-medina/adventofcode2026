@@ -60,6 +60,7 @@ pub fn read_expected(day: u8, part: u8) -> String {
 }
 
 #[cfg(test)]
+#[allow(dead_code)]
 pub fn assert_part1(day: &dyn Day) {
     let input = read_example_input(day.number(), 1);
     let expected = read_expected(day.number(), 1);
@@ -72,6 +73,7 @@ pub fn assert_part1(day: &dyn Day) {
 }
 
 #[cfg(test)]
+#[allow(dead_code)]
 pub fn assert_part2(day: &dyn Day) {
     let input = read_example_input(day.number(), 2);
     let expected = read_expected(day.number(), 2);
@@ -85,6 +87,31 @@ pub fn assert_part2(day: &dyn Day) {
 
 macro_rules! day_tests {
     ($day:expr) => {
+        crate::aoc::day_tests!($day, part1, part2);
+    };
+    ($day:expr, part1) => {
+        #[cfg(test)]
+        mod tests {
+            use super::*;
+
+            #[test]
+            fn part1() {
+                crate::aoc::assert_part1(&$day);
+            }
+        }
+    };
+    ($day:expr, part2) => {
+        #[cfg(test)]
+        mod tests {
+            use super::*;
+
+            #[test]
+            fn part2() {
+                crate::aoc::assert_part2(&$day);
+            }
+        }
+    };
+    ($day:expr, part1, part2) => {
         #[cfg(test)]
         mod tests {
             use super::*;

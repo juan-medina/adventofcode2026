@@ -52,6 +52,13 @@ Run tests for a specific day (e.g., Day 1):
 cargo test day01
 ```
 
+Run a single part within a day (e.g., Day 1 Part 1 or Part 2):
+
+```sh
+cargo test day01::tests::part1
+cargo test day01::tests::part2
+```
+
 ## License
 
 This project is licensed under the terms of the [MIT License](LICENSE).
