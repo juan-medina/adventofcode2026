@@ -35,7 +35,7 @@ pub fn run_day(day: &dyn Day) {
     let result2 = day.part2(&input);
     let elapsed2 = start2.elapsed();
 
-    println!("Day {:02}", day.number());
+    println!("Advent of Code 2026: Day {:02}", day.number());
     println!(
         "  Part 1: {result1} ({:.3} ms)",
         elapsed1.as_secs_f64() * 1000.0
