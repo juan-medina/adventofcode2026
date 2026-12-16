@@ -3,10 +3,10 @@ use crate::aoc::Day;
 pub struct Day01;
 
 impl Day01 {
-    fn solve(&self, _input: &str, part: i32) -> String {
+    fn solve(&self, input: &str, part: i32) -> String {
         match part {
-            1 => "bar".to_string(),
-            2 => "BAR".to_string(),
+            1 => [input, "bar"].concat(),
+            2 => ["bar", input].concat(),
             _ => "".to_string(),
         }
     }
@@ -27,3 +27,23 @@ impl Day for Day01 {
 }
 
 crate::aoc::day_tests!(Day01);
+
+#[cfg(test)]
+mod unit_tests {
+    use super::*;
+
+    #[test]
+    fn solve_part1() {
+        assert_eq!(Day01.solve("foo", 1), "foobar");
+    }
+
+    #[test]
+    fn solve_part2() {
+        assert_eq!(Day01.solve("foo", 2), "barfoo");
+    }
+
+    #[test]
+    fn solve_invalid_part() {
+        assert_eq!(Day01.solve("foo", 3), "");
+    }
+}
