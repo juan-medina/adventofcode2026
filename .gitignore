@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Juan Medina
+# SPDX-License-Identifier: MIT
+
+# Build output
+target/
+dist/
+
+# OS / Temp
+.DS_Store
+Thumbs.db
+desktop.ini
+~*
+*~
+*.tmp
