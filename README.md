@@ -26,6 +26,9 @@ cargo build
 
 ### Running a Solution
 
+> [!NOTE]
+> Personal puzzle inputs are gitignored (`data/**/input.txt`) per Advent of Code guidelines. Before running a day, place your personal input in `data/dayXX/input.txt` (e.g., `data/day01/input.txt`).
+
 To run the solution for a specific day (e.g., Day 1):
 
 ```sh
