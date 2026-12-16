@@ -12,3 +12,6 @@ desktop.ini
 ~*
 *~
 *.tmp
+
+# Advent of Code puzzle inputs
+data/**/input.txt
