@@ -36,8 +36,14 @@ pub fn run_day(day: &dyn Day) {
     let elapsed2 = start2.elapsed();
 
     println!("Day {:02}", day.number());
-    println!("  Part 1: {result1} ({elapsed1:?})");
-    println!("  Part 2: {result2} ({elapsed2:?})");
+    println!(
+        "  Part 1: {result1} ({:.3} ms)",
+        elapsed1.as_secs_f64() * 1000.0
+    );
+    println!(
+        "  Part 2: {result2} ({:.3} ms)",
+        elapsed2.as_secs_f64() * 1000.0
+    );
 }
 
 #[cfg(test)]
