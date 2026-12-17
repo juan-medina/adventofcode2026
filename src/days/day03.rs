@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::aoc::Day;
 
 pub struct Day03;
@@ -8,67 +10,48 @@ impl Day for Day03 {
     }
 
     fn part1(&self, input: &str) -> String {
-        let grid = Grid::parse(input);
+        Self::solve(input, false)
+    }
+
+    fn part2(&self, input: &str) -> String {
+        Self::solve(input, true)
+    }
+}
+
+impl Day03 {
+    fn solve(input: &str, allow_rotation: bool) -> String {
+        let trees = Self::parse_trees(input);
+        let lookup: HashSet<(i32, i32)> = trees.iter().copied().collect();
+
         let mut count = 0usize;
-        for r in 0..grid.rows - 1 {
-            for c in 0..grid.cols - 1 {
-                if !grid.is_tree(r, c) {
+        for (i, &(r1, c1)) in trees.iter().enumerate() {
+            for &(r2, c2) in &trees[i + 1..] {
+                if !allow_rotation && r2 != r1 {
+                    break;
+                }
+                if c2 <= c1 {
                     continue;
                 }
-                let max_d = (grid.rows - 1 - r).min(grid.cols - 1 - c);
-                for d in 1..=max_d {
-                    if grid.is_tree(r, c + d)
-                        && grid.is_tree(r + d, c)
-                        && grid.is_tree(r + d, c + d)
-                    {
-                        count += 1;
-                    }
+                let dr = r2 - r1;
+                let dc = c2 - c1;
+                if lookup.contains(&(r1 + dc, c1 - dr)) && lookup.contains(&(r2 + dc, c2 - dr)) {
+                    count += 1;
                 }
             }
         }
         count.to_string()
     }
 
-    fn part2(&self, _input: &str) -> String {
-        "0".to_string()
-    }
-}
-
-struct Grid<'a> {
-    bytes: &'a [u8],
-    rows: usize,
-    cols: usize,
-    stride: usize,
-}
-
-impl<'a> Grid<'a> {
-    fn parse(input: &'a str) -> Self {
-        let bytes = input.trim_end_matches('\n').as_bytes();
-        let cols = bytes
-            .iter()
-            .position(|&b| b == b'\n')
-            .unwrap_or(bytes.len());
-        let stride = cols + 1;
-        let rows = if bytes.is_empty() {
-            0
-        } else {
-            (bytes.len() + 1) / stride
-        };
-        Self {
-            bytes,
-            rows,
-            cols,
-            stride,
+    fn parse_trees(input: &str) -> Vec<(i32, i32)> {
+        let mut trees = Vec::new();
+        for (r, line) in input.lines().enumerate() {
+            for (c, b) in line.bytes().enumerate() {
+                if b == b'#' {
+                    trees.push((r as i32, c as i32));
+                }
+            }
         }
-    }
-
-    fn is_tree(&self, row: usize, col: usize) -> bool {
-        self.bytes[row * self.stride + col] == b'#'
-    }
-
-    #[allow(dead_code)]
-    fn tree_at(&self, row: usize, col: usize) -> u8 {
-        self.is_tree(row, col) as u8
+        trees
     }
 }
 
@@ -87,38 +70,60 @@ mod tests {
     }
 
     #[test]
-    fn parse_grid() {
+    fn parse_trees() {
         #[rustfmt::skip]
-        let grid = Grid::parse(concat!(
+        let trees = Day03::parse_trees(concat!(
             "..##\n",
             "#..#\n",
             ".#.#\n",
         ));
-        assert_eq!(grid.rows, 3);
-        assert_eq!(grid.cols, 4);
-        assert!(!grid.is_tree(0, 0));
-        assert_eq!(grid.tree_at(0, 0), 0);
-        assert!(grid.is_tree(0, 2));
-        assert_eq!(grid.tree_at(0, 2), 1);
-        assert!(grid.is_tree(1, 0));
-        assert_eq!(grid.tree_at(1, 1), 0);
-        assert!(grid.is_tree(2, 1));
-        assert!(grid.is_tree(2, 3));
+        assert_eq!(trees, vec![(0, 2), (0, 3), (1, 0), (1, 3), (2, 1), (2, 3)]);
 
         #[rustfmt::skip]
-        let no_trailing = Grid::parse(concat!(
+        let no_trailing = Day03::parse_trees(concat!(
             "..##\n",
             "#..#",
         ));
-        assert_eq!(no_trailing.rows, 2);
-        assert_eq!(no_trailing.cols, 4);
-        assert!(!no_trailing.is_tree(0, 0));
-        assert!(no_trailing.is_tree(0, 3));
-        assert!(no_trailing.is_tree(1, 0));
-        assert!(no_trailing.is_tree(1, 3));
+        assert_eq!(no_trailing, vec![(0, 2), (0, 3), (1, 0), (1, 3)]);
 
-        let empty = Grid::parse("");
-        assert_eq!(empty.rows, 0);
-        assert_eq!(empty.cols, 0);
+        assert_eq!(Day03::parse_trees(""), Vec::<(i32, i32)>::new());
+    }
+
+    #[test]
+    fn rotated_squares() {
+        #[rustfmt::skip]
+        let axis = concat!(
+            "#...#\n",
+            ".....\n",
+            ".....\n",
+            ".....\n",
+            "#...#\n",
+        );
+        assert_eq!(Day03.part1(axis), "1");
+        assert_eq!(Day03.part2(axis), "1");
+
+        #[rustfmt::skip]
+        let tilted = concat!(
+            ".#...\n",
+            "....#\n",
+            ".....\n",
+            "#....\n",
+            "...#.\n",
+        );
+        assert_eq!(Day03.part1(tilted), "0");
+        assert_eq!(Day03.part2(tilted), "1");
+
+        #[rustfmt::skip]
+        let two_rotated = concat!(
+            "..#....\n",
+            "....#..\n",
+            ".#....#\n",
+            "...#...\n",
+            "#....#.\n",
+            "..#....\n",
+            "....#..\n",
+        );
+        assert_eq!(Day03.part1(two_rotated), "0");
+        assert_eq!(Day03.part2(two_rotated), "6");
     }
 }
