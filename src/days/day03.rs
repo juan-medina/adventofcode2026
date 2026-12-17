@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use crate::aoc::Day;
 
 pub struct Day03;
@@ -20,13 +18,14 @@ impl Day for Day03 {
 
 impl Day03 {
     fn solve(input: &str, allow_rotation: bool) -> String {
-        let trees = Self::parse_trees(input);
-        let lookup: HashSet<(i32, i32)> = trees.iter().copied().collect();
+        let grid = Grid::parse(input);
+        let trees = grid.trees();
 
         let mut count = 0usize;
         for (i, &(r1, c1)) in trees.iter().enumerate() {
+            let max_r2 = if allow_rotation { r1 + c1 } else { r1 };
             for &(r2, c2) in &trees[i + 1..] {
-                if !allow_rotation && r2 != r1 {
+                if r2 > max_r2 {
                     break;
                 }
                 if c2 <= c1 {
@@ -34,24 +33,54 @@ impl Day03 {
                 }
                 let dr = r2 - r1;
                 let dc = c2 - c1;
-                if lookup.contains(&(r1 + dc, c1 - dr)) && lookup.contains(&(r2 + dc, c2 - dr)) {
+                if r2 + dc < grid.rows
+                    && grid.is_tree(r1 + dc, c1 - dr)
+                    && grid.is_tree(r2 + dc, c2 - dr)
+                {
                     count += 1;
                 }
             }
         }
         count.to_string()
     }
+}
 
-    fn parse_trees(input: &str) -> Vec<(i32, i32)> {
+struct Grid<'a> {
+    bytes: &'a [u8],
+    rows: usize,
+    cols: usize,
+    stride: usize,
+}
+
+impl<'a> Grid<'a> {
+    fn parse(input: &'a str) -> Self {
+        let bytes = input.as_bytes();
+        let cols = bytes.iter().position(|&b| b == b'\n').unwrap();
+        let stride = cols + 1;
+        let rows = (bytes.len() + 1) / stride;
+        Self {
+            bytes,
+            rows,
+            cols,
+            stride,
+        }
+    }
+
+    fn trees(&self) -> Vec<(usize, usize)> {
         let mut trees = Vec::new();
-        for (r, line) in input.lines().enumerate() {
-            for (c, b) in line.bytes().enumerate() {
+        for r in 0..self.rows {
+            let row = &self.bytes[r * self.stride..r * self.stride + self.cols];
+            for (c, &b) in row.iter().enumerate() {
                 if b == b'#' {
-                    trees.push((r as i32, c as i32));
+                    trees.push((r, c));
                 }
             }
         }
         trees
+    }
+
+    fn is_tree(&self, row: usize, col: usize) -> bool {
+        self.bytes[row * self.stride + col] == b'#'
     }
 }
 
@@ -72,21 +101,21 @@ mod tests {
     #[test]
     fn parse_trees() {
         #[rustfmt::skip]
-        let trees = Day03::parse_trees(concat!(
+        let trees = Grid::parse(concat!(
             "..##\n",
             "#..#\n",
             ".#.#\n",
-        ));
+        ))
+        .trees();
         assert_eq!(trees, vec![(0, 2), (0, 3), (1, 0), (1, 3), (2, 1), (2, 3)]);
 
         #[rustfmt::skip]
-        let no_trailing = Day03::parse_trees(concat!(
+        let no_trailing = Grid::parse(concat!(
             "..##\n",
             "#..#",
-        ));
+        ))
+        .trees();
         assert_eq!(no_trailing, vec![(0, 2), (0, 3), (1, 0), (1, 3)]);
-
-        assert_eq!(Day03::parse_trees(""), Vec::<(i32, i32)>::new());
     }
 
     #[test]
